@@ -1,24 +1,28 @@
 let lastClickedElement = null;
 const blurredElements = new Set();
-const editableElements = new Set();
-let activeMode = "none"; // "none" | "blur" | "copy" | "edit"
+const editedElements = new Map(); // Key: DOM element, Value: { html, value }
+let activeMode = "none";
 
-function removeEditable(el) {
+function stopEditing(el) {
   if (!el) return;
   el.removeAttribute("contenteditable");
   el.removeAttribute("role");
-  editableElements.delete(el);
 }
 
 function resetAllEdits() {
-  editableElements.forEach((el) => removeEditable(el));
+  editedElements.forEach((orig, el) => {
+    stopEditing(el);
+    el.innerHTML = orig.html;
+    if (typeof el.value === "string") el.value = orig.value;
+  });
+  editedElements.clear();
 }
 
 chrome.storage.local.get(["mode"], ({ mode }) => (activeMode = mode || "none"));
 chrome.storage.onChanged.addListener((changes) => {
   if (changes.mode) {
     if (activeMode === "edit" && changes.mode.newValue !== "edit") {
-      resetAllEdits();
+      editedElements.forEach((_, el) => stopEditing(el));
     }
     activeMode = changes.mode.newValue;
   }
@@ -29,6 +33,12 @@ document.addEventListener(
   (e) => (lastClickedElement = e.target),
   true,
 );
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && activeMode !== "none") {
+    chrome.storage.local.set({ mode: "none" });
+  }
+});
 
 function toggleBlur(el) {
   if (!el) return;
@@ -43,12 +53,14 @@ function toggleBlur(el) {
 
 function toggleEditable(el) {
   if (!el) return;
-  if (editableElements.has(el)) {
-    removeEditable(el);
+  if (el.isContentEditable) {
+    stopEditing(el);
   } else {
+    if (!editedElements.has(el)) {
+      editedElements.set(el, { html: el.innerHTML, value: el.value });
+    }
     el.setAttribute("contenteditable", "true");
     el.setAttribute("role", "textbox");
-    editableElements.add(el);
     el.focus();
   }
 }
@@ -66,6 +78,9 @@ function formatCase(str, type) {
 
 function transformCase(el, type) {
   if (!el) return;
+  if (!editedElements.has(el)) {
+    editedElements.set(el, { html: el.innerHTML, value: el.value });
+  }
   if (typeof el.value === "string") {
     el.value = formatCase(el.value, type);
     el.dispatchEvent(new Event("input", { bubbles: true }));
@@ -78,14 +93,12 @@ function transformCase(el, type) {
 document.addEventListener(
   "click",
   (e) => {
-    // Remove editable properties from any element clicked outside of
-    editableElements.forEach((el) => {
-      if (!el.contains(e.target)) removeEditable(el);
+    // Remove editable state when clicking outside, while keeping history in editedElements
+    editedElements.forEach((_, el) => {
+      if (el.isContentEditable && !el.contains(e.target)) stopEditing(el);
     });
 
     if (activeMode === "none") return;
-
-    // Allow typing inside an already-editable element while Edit Mode is active
     if (activeMode === "edit" && e.target.isContentEditable) return;
 
     e.preventDefault();

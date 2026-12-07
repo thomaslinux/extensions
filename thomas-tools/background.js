@@ -131,3 +131,12 @@ chrome.commands.onCommand.addListener((cmd) => {
     if (cmd === "toggle-edit-mode") setMode(mode === "edit" ? "none" : "edit");
   });
 });
+
+chrome.storage.onChanged.addListener((changes) => {
+  if (changes.mode) {
+    const mode = changes.mode.newValue;
+    chrome.contextMenus.update("mode_blur", { checked: mode === "blur" });
+    chrome.contextMenus.update("mode_copy", { checked: mode === "copy" });
+    chrome.contextMenus.update("mode_edit", { checked: mode === "edit" });
+  }
+});
