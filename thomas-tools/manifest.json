@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Blur & Copy Helper",
+  "name": "Blur, Copy & Edit Helper",
   "version": "1.0",
   "permissions": ["contextMenus", "clipboardWrite", "storage"],
   "background": { "service_worker": "background.js" },
@@ -8,7 +8,7 @@
   "commands": {
     "toggle-blur-mode": { "suggested_key": { "default": "Alt+Shift+B" }, "description": "Toggle Blur Mode" },
     "toggle-copy-mode": { "suggested_key": { "default": "Alt+Shift+C" }, "description": "Toggle Copy Mode" },
+    "toggle-edit-mode": { "suggested_key": { "default": "Alt+Shift+E" }, "description": "Toggle Edit Mode" },
     "unblur-all": { "suggested_key": { "default": "Alt+Shift+U" }, "description": "Unblur All" }
   }
 }
-

@@ -1,6 +1,6 @@
 let lastClickedElement = null;
 const blurredElements = new Set();
-let activeMode = "none";
+let activeMode = "none"; // "none" | "blur" | "copy" | "edit"
 
 chrome.storage.local.get(["mode"], ({ mode }) => (activeMode = mode || "none"));
 chrome.storage.onChanged.addListener((changes) => {
@@ -62,10 +62,16 @@ document.addEventListener(
   "click",
   (e) => {
     if (activeMode === "none") return;
+
+    // Allow typing inside an already-editable element while Edit Mode is active
+    if (activeMode === "edit" && e.target.isContentEditable) return;
+
     e.preventDefault();
     e.stopPropagation();
+
     if (activeMode === "blur") toggleBlur(e.target);
     if (activeMode === "copy") copyText(e.target);
+    if (activeMode === "edit") toggleEditable(e.target);
   },
   true,
 );

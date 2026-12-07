@@ -1,26 +1,81 @@
 chrome.runtime.onInstalled.addListener(() => {
   const contexts = ["all", "action"];
 
+  // 1. Element Actions Submenu
+  chrome.contextMenus.create({
+    id: "context_menu",
+    title: "Element Actions",
+    contexts,
+  });
   chrome.contextMenus.create({
     id: "toggleElement",
+    parentId: "context_menu",
     title: "Blur / Unblur",
     contexts,
   });
   chrome.contextMenus.create({
     id: "copy_element",
+    parentId: "context_menu",
     title: "Copy Text",
     contexts,
   });
   chrome.contextMenus.create({
     id: "toggleEditable",
-    title: "Edit Text (Toggle)",
+    parentId: "context_menu",
+    title: "Edit Text",
+    contexts,
+  });
+
+  // 2. Left-Click Modes Submenu
+  chrome.contextMenus.create({
+    id: "mode_menu",
+    title: "Click Modes",
     contexts,
   });
   chrome.contextMenus.create({
-    id: "unblurAll",
-    title: "Unblur All",
+    id: "mode_blur",
+    parentId: "mode_menu",
+    type: "checkbox",
+    title: "Blur Mode",
     contexts,
   });
+  chrome.contextMenus.create({
+    id: "mode_copy",
+    parentId: "mode_menu",
+    type: "checkbox",
+    title: "Copy Mode",
+    contexts,
+  });
+  chrome.contextMenus.create({
+    id: "mode_edit",
+    parentId: "mode_menu",
+    type: "checkbox",
+    title: "Edit Mode",
+    contexts,
+  });
+
+  // 3. Text Case Submenu
+  chrome.contextMenus.create({ id: "case_menu", title: "Text Case", contexts });
+  chrome.contextMenus.create({
+    id: "case_upper",
+    parentId: "case_menu",
+    title: "UPPERCASE",
+    contexts,
+  });
+  chrome.contextMenus.create({
+    id: "case_lower",
+    parentId: "case_menu",
+    title: "lowercase",
+    contexts,
+  });
+  chrome.contextMenus.create({
+    id: "case_cap",
+    parentId: "case_menu",
+    title: "Capitalize first",
+    contexts,
+  });
+
+  // Top-level Global Blur Controls
   chrome.contextMenus.create({
     id: "toggleGlobal",
     type: "checkbox",
@@ -28,43 +83,10 @@ chrome.runtime.onInstalled.addListener(() => {
     title: "Global Blur",
     contexts,
   });
-
-  // Submenu for modes & case (keeps top-level items <= 6)
   chrome.contextMenus.create({
-    id: "mode_blur",
-    type: "checkbox",
-    title: "Blur Mode (Left Click)",
+    id: "unblurAll",
+    title: "Unblur All",
     contexts,
-  });
-  chrome.contextMenus.create({
-    id: "mode_copy",
-    type: "checkbox",
-    title: "Copy Mode (Left Click)",
-    contexts: ["all"],
-  });
-
-  chrome.contextMenus.create({
-    id: "case_menu",
-    title: "Text Case",
-    contexts: ["all"],
-  });
-  chrome.contextMenus.create({
-    id: "case_upper",
-    parentId: "case_menu",
-    title: "UPPERCASE",
-    contexts: ["all"],
-  });
-  chrome.contextMenus.create({
-    id: "case_lower",
-    parentId: "case_menu",
-    title: "lowercase",
-    contexts: ["all"],
-  });
-  chrome.contextMenus.create({
-    id: "case_cap",
-    parentId: "case_menu",
-    title: "Capitalize first",
-    contexts: ["all"],
   });
 });
 
@@ -72,6 +94,7 @@ function setMode(mode) {
   chrome.storage.local.set({ mode });
   chrome.contextMenus.update("mode_blur", { checked: mode === "blur" });
   chrome.contextMenus.update("mode_copy", { checked: mode === "copy" });
+  chrome.contextMenus.update("mode_edit", { checked: mode === "edit" });
 }
 
 function sendToTab(action, extra = {}) {
@@ -86,10 +109,10 @@ function sendToTab(action, extra = {}) {
 }
 
 chrome.contextMenus.onClicked.addListener((info) => {
-  if (info.menuItemId === "mode_blur")
-    return setMode(info.checked ? "blur" : "none");
-  if (info.menuItemId === "mode_copy")
-    return setMode(info.checked ? "copy" : "none");
+  if (info.menuItemId.startsWith("mode_")) {
+    const selected = info.menuItemId.replace("mode_", "");
+    return setMode(info.checked ? selected : "none");
+  }
   if (info.menuItemId === "toggleGlobal")
     return sendToTab("toggleGlobal", { checked: info.checked });
   sendToTab(info.menuItemId);
@@ -100,5 +123,6 @@ chrome.commands.onCommand.addListener((cmd) => {
   chrome.storage.local.get(["mode"], ({ mode }) => {
     if (cmd === "toggle-blur-mode") setMode(mode === "blur" ? "none" : "blur");
     if (cmd === "toggle-copy-mode") setMode(mode === "copy" ? "none" : "copy");
+    if (cmd === "toggle-edit-mode") setMode(mode === "edit" ? "none" : "edit");
   });
 });
