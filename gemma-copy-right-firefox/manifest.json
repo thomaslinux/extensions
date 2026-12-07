@@ -1,0 +1,25 @@
+{
+  "manifest_version": 2,
+  "name": "Copy Element Text",
+  "description": "Add a context menu option to copy the innerText or textContent of any HTML element.",
+  "version": "1.0",
+  "permissions": ["contextMenus"],
+  "browser_specific_settings": {
+    "gecko": {
+		"required": ["websiteContent"],
+    "data_collection_permissions": {
+        "required": ["none"]
+      }
+	  }
+  },
+  "homepage_url": "https://github.com/thomaslinux/Copy-Element-Text",
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"]
+    }
+  ],
+  "background": {
+    "scripts": ["background.js"]
+  }
+}

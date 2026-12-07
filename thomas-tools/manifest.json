@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "Thomas Tools",
+  "version": "1.0",
+  "description": "Flouter ou copier rapidement des éléments d'une page web.",
+  "permissions": [
+    "contextMenus",
+    "clipboardWrite",
+    "activeTab"
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"]
+    }
+  ],
+  "commands": {
+    "toggle-blur-mode": {
+      "suggested_key": {
+        "default": "Alt+Shift+B"
+      },
+      "description": "Activer/désactiver le mode flou"
+    },
+    "toggle-copy-mode": {
+      "suggested_key": {
+        "default": "Alt+Shift+C"
+      },
+      "description": "Activer/désactiver le mode copie"
+    },
+    "unblur-all": {
+      "suggested_key": {
+        "default": "Alt+Shift+U"
+      },
+      "description": "Tout déflouter sur la page"
+    }
+  }
+}
