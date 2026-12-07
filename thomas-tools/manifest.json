@@ -2,36 +2,13 @@
   "manifest_version": 3,
   "name": "Blur & Copy Helper",
   "version": "1.0",
-  "permissions": [
-    "contextMenus",
-    "clipboardWrite",
-    "activeTab",
-    "storage"
-  ],
-  "action": {
-    "default_popup": "popup.html"
-  },
-  "background": {
-    "service_worker": "background.js"
-  },
-  "content_scripts": [
-    {
-      "matches": ["<all_urls>"],
-      "js": ["content.js"]
-    }
-  ],
+  "permissions": ["contextMenus", "clipboardWrite", "storage"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [{ "matches": ["<all_urls>"], "js": ["content.js"] }],
   "commands": {
-    "toggle-blur-mode": {
-      "suggested_key": { "default": "Alt+Shift+B" },
-      "description": "Toggle blur mode"
-    },
-    "toggle-copy-mode": {
-      "suggested_key": { "default": "Alt+Shift+C" },
-      "description": "Toggle copy mode"
-    },
-    "unblur-all": {
-      "suggested_key": { "default": "Alt+Shift+U" },
-      "description": "Unblur all"
-    }
+    "toggle-blur-mode": { "suggested_key": { "default": "Alt+Shift+B" }, "description": "Toggle Blur Mode" },
+    "toggle-copy-mode": { "suggested_key": { "default": "Alt+Shift+C" }, "description": "Toggle Copy Mode" },
+    "unblur-all": { "suggested_key": { "default": "Alt+Shift+U" }, "description": "Unblur All" }
   }
 }
+
