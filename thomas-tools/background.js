@@ -1,41 +1,60 @@
 chrome.runtime.onInstalled.addListener(() => {
+  const contexts = ["all", "action"];
+
   chrome.contextMenus.create({
     id: "toggleElement",
     title: "Blur / Unblur",
-    contexts: ["all"],
+    contexts,
   });
   chrome.contextMenus.create({
     id: "copy_element",
     title: "Copy Text",
-    contexts: ["all"],
-  });
-  chrome.contextMenus.create({
-    id: "toggleGlobal",
-    type: "checkbox",
-    title: "Toggle Global Blur",
-    contexts: ["all"],
+    contexts,
   });
   chrome.contextMenus.create({
     id: "unblurAll",
     title: "Unblur All",
-    contexts: ["all"],
+    contexts,
   });
   chrome.contextMenus.create({
-    id: "sep",
-    type: "separator",
-    contexts: ["all"],
+    id: "toggleGlobal",
+    type: "checkbox",
+    checked: true,
+    title: "Global Blur",
+    contexts,
   });
   chrome.contextMenus.create({
     id: "mode_blur",
     type: "checkbox",
     title: "Blur Mode (Left Click)",
-    contexts: ["all"],
+    contexts,
   });
   chrome.contextMenus.create({
     id: "mode_copy",
     type: "checkbox",
     title: "Copy Mode (Left Click)",
-    contexts: ["all"],
+    contexts,
+  });
+
+  // Submenu for text case transformations (stays under the 6-item top-level cap)
+  chrome.contextMenus.create({ id: "case_menu", title: "Text Case", contexts });
+  chrome.contextMenus.create({
+    id: "case_upper",
+    parentId: "case_menu",
+    title: "UPPERCASE",
+    contexts,
+  });
+  chrome.contextMenus.create({
+    id: "case_lower",
+    parentId: "case_menu",
+    title: "lowercase",
+    contexts,
+  });
+  chrome.contextMenus.create({
+    id: "case_cap",
+    parentId: "case_menu",
+    title: "Capitalize first",
+    contexts,
   });
 });
 
@@ -45,12 +64,12 @@ function setMode(mode) {
   chrome.contextMenus.update("mode_copy", { checked: mode === "copy" });
 }
 
-function sendToTab(action) {
+function sendToTab(action, extra = {}) {
   chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
     if (tabs[0]?.id)
       chrome.tabs.sendMessage(
         tabs[0].id,
-        { action },
+        { action, ...extra },
         () => chrome.runtime.lastError,
       );
   });
@@ -61,6 +80,8 @@ chrome.contextMenus.onClicked.addListener((info) => {
     return setMode(info.checked ? "blur" : "none");
   if (info.menuItemId === "mode_copy")
     return setMode(info.checked ? "copy" : "none");
+  if (info.menuItemId === "toggleGlobal")
+    return sendToTab("toggleGlobal", { checked: info.checked });
   sendToTab(info.menuItemId);
 });
 

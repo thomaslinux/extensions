@@ -28,6 +28,18 @@ function copyText(el) {
   if (el) navigator.clipboard.writeText(el.innerText || el.textContent);
 }
 
+function transformCase(el, type) {
+  if (!el) return;
+  const raw = el.innerText || el.textContent;
+  const out =
+    type === "case_upper"
+      ? raw.toUpperCase()
+      : type === "case_lower"
+        ? raw.toLowerCase()
+        : raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase();
+  el.textContent = out;
+}
+
 document.addEventListener(
   "click",
   (e) => {
@@ -45,12 +57,13 @@ chrome.runtime.onMessage.addListener((msg) => {
   if (msg.action === "copy_element") copyText(lastClickedElement);
   if (msg.action === "toggleGlobal") {
     blurredElements.forEach(
-      (el) =>
-        (el.style.filter = el.style.filter !== "blur(5px)" ? "blur(5px)" : ""),
+      (el) => (el.style.filter = msg.checked ? "blur(5px)" : ""),
     );
   }
   if (msg.action === "unblurAll") {
     blurredElements.forEach((el) => (el.style.filter = ""));
     blurredElements.clear();
   }
+  if (msg.action.startsWith("case_"))
+    transformCase(lastClickedElement, msg.action);
 });
