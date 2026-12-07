@@ -8,14 +8,12 @@ function send(action, data = {}, cb) {
   });
 }
 
-// Sync checkboxes when popup opens
 send("getState", {}, (res) => {
   if (!res) return;
   chkBlur.checked = res.activeMode === "blur";
   chkCopy.checked = res.activeMode === "copy";
 });
 
-// Handle checkbox toggles
 chkBlur.addEventListener("change", () => {
   if (chkBlur.checked) chkCopy.checked = false;
   send("setMode", { mode: chkBlur.checked ? "blur" : "none" });
