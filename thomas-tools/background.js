@@ -12,6 +12,11 @@ chrome.runtime.onInstalled.addListener(() => {
     contexts,
   });
   chrome.contextMenus.create({
+    id: "toggleEditable",
+    title: "Edit Text (Toggle)",
+    contexts,
+  });
+  chrome.contextMenus.create({
     id: "unblurAll",
     title: "Unblur All",
     contexts,
@@ -23,6 +28,8 @@ chrome.runtime.onInstalled.addListener(() => {
     title: "Global Blur",
     contexts,
   });
+
+  // Submenu for modes & case (keeps top-level items <= 6)
   chrome.contextMenus.create({
     id: "mode_blur",
     type: "checkbox",
@@ -33,28 +40,31 @@ chrome.runtime.onInstalled.addListener(() => {
     id: "mode_copy",
     type: "checkbox",
     title: "Copy Mode (Left Click)",
-    contexts,
+    contexts: ["all"],
   });
 
-  // Submenu for text case transformations (stays under the 6-item top-level cap)
-  chrome.contextMenus.create({ id: "case_menu", title: "Text Case", contexts });
+  chrome.contextMenus.create({
+    id: "case_menu",
+    title: "Text Case",
+    contexts: ["all"],
+  });
   chrome.contextMenus.create({
     id: "case_upper",
     parentId: "case_menu",
     title: "UPPERCASE",
-    contexts,
+    contexts: ["all"],
   });
   chrome.contextMenus.create({
     id: "case_lower",
     parentId: "case_menu",
     title: "lowercase",
-    contexts,
+    contexts: ["all"],
   });
   chrome.contextMenus.create({
     id: "case_cap",
     parentId: "case_menu",
     title: "Capitalize first",
-    contexts,
+    contexts: ["all"],
   });
 });
 

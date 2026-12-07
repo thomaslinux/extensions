@@ -24,20 +24,38 @@ function toggleBlur(el) {
   }
 }
 
+function toggleEditable(el) {
+  if (!el) return;
+  if (el.isContentEditable) {
+    el.removeAttribute("contenteditable");
+    el.removeAttribute("role");
+  } else {
+    el.setAttribute("contenteditable", "true");
+    el.setAttribute("role", "textbox");
+    el.focus();
+  }
+}
+
 function copyText(el) {
-  if (el) navigator.clipboard.writeText(el.innerText || el.textContent);
+  if (el)
+    navigator.clipboard.writeText(el.value || el.innerText || el.textContent);
+}
+
+function formatCase(str, type) {
+  if (type === "case_upper") return str.toUpperCase();
+  if (type === "case_lower") return str.toLowerCase();
+  return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
 }
 
 function transformCase(el, type) {
   if (!el) return;
-  const raw = el.innerText || el.textContent;
-  const out =
-    type === "case_upper"
-      ? raw.toUpperCase()
-      : type === "case_lower"
-        ? raw.toLowerCase()
-        : raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase();
-  el.textContent = out;
+  if (typeof el.value === "string") {
+    el.value = formatCase(el.value, type);
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  if (el.innerText) {
+    el.innerText = formatCase(el.innerText, type);
+  }
 }
 
 document.addEventListener(
@@ -54,6 +72,7 @@ document.addEventListener(
 
 chrome.runtime.onMessage.addListener((msg) => {
   if (msg.action === "toggleElement") toggleBlur(lastClickedElement);
+  if (msg.action === "toggleEditable") toggleEditable(lastClickedElement);
   if (msg.action === "copy_element") copyText(lastClickedElement);
   if (msg.action === "toggleGlobal") {
     blurredElements.forEach(
