@@ -1,10 +1,27 @@
 let lastClickedElement = null;
 const blurredElements = new Set();
+const editableElements = new Set();
 let activeMode = "none"; // "none" | "blur" | "copy" | "edit"
+
+function removeEditable(el) {
+  if (!el) return;
+  el.removeAttribute("contenteditable");
+  el.removeAttribute("role");
+  editableElements.delete(el);
+}
+
+function resetAllEdits() {
+  editableElements.forEach((el) => removeEditable(el));
+}
 
 chrome.storage.local.get(["mode"], ({ mode }) => (activeMode = mode || "none"));
 chrome.storage.onChanged.addListener((changes) => {
-  if (changes.mode) activeMode = changes.mode.newValue;
+  if (changes.mode) {
+    if (activeMode === "edit" && changes.mode.newValue !== "edit") {
+      resetAllEdits();
+    }
+    activeMode = changes.mode.newValue;
+  }
 });
 
 document.addEventListener(
@@ -26,12 +43,12 @@ function toggleBlur(el) {
 
 function toggleEditable(el) {
   if (!el) return;
-  if (el.isContentEditable) {
-    el.removeAttribute("contenteditable");
-    el.removeAttribute("role");
+  if (editableElements.has(el)) {
+    removeEditable(el);
   } else {
     el.setAttribute("contenteditable", "true");
     el.setAttribute("role", "textbox");
+    editableElements.add(el);
     el.focus();
   }
 }
@@ -61,6 +78,11 @@ function transformCase(el, type) {
 document.addEventListener(
   "click",
   (e) => {
+    // Remove editable properties from any element clicked outside of
+    editableElements.forEach((el) => {
+      if (!el.contains(e.target)) removeEditable(el);
+    });
+
     if (activeMode === "none") return;
 
     // Allow typing inside an already-editable element while Edit Mode is active
@@ -89,6 +111,7 @@ chrome.runtime.onMessage.addListener((msg) => {
     blurredElements.forEach((el) => (el.style.filter = ""));
     blurredElements.clear();
   }
+  if (msg.action === "resetEdits") resetAllEdits();
   if (msg.action.startsWith("case_"))
     transformCase(lastClickedElement, msg.action);
 });

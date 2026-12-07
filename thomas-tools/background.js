@@ -75,7 +75,7 @@ chrome.runtime.onInstalled.addListener(() => {
     contexts,
   });
 
-  // Top-level Global Blur Controls
+  // Top-level Global Controls (6 top-level items total)
   chrome.contextMenus.create({
     id: "toggleGlobal",
     type: "checkbox",
@@ -86,6 +86,11 @@ chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.create({
     id: "unblurAll",
     title: "Unblur All",
+    contexts,
+  });
+  chrome.contextMenus.create({
+    id: "resetEdits",
+    title: "Reset All Edits",
     contexts,
   });
 });
