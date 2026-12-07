@@ -1,29 +1,25 @@
-const chkBlur = document.getElementById("chk-blur");
-const chkCopy = document.getElementById("chk-copy");
+const blur = document.getElementById("blur");
+const copy = document.getElementById("copy");
 
-function send(action, data = {}, cb) {
+// Load saved state when popup opens
+chrome.storage.local.get(["mode"], ({ mode }) => {
+  blur.checked = mode === "blur";
+  copy.checked = mode === "copy";
+});
+
+blur.addEventListener("change", () => {
+  if (blur.checked) copy.checked = false;
+  chrome.storage.local.set({ mode: blur.checked ? "blur" : "none" });
+});
+
+copy.addEventListener("change", () => {
+  if (copy.checked) blur.checked = false;
+  chrome.storage.local.set({ mode: copy.checked ? "copy" : "none" });
+});
+
+document.getElementById("unblur").addEventListener("click", () => {
   chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
     if (tabs[0]?.id)
-      chrome.tabs.sendMessage(tabs[0].id, { action, ...data }, cb);
+      chrome.tabs.sendMessage(tabs[0].id, { action: "unblurAll" });
   });
-}
-
-send("getState", {}, (res) => {
-  if (!res) return;
-  chkBlur.checked = res.activeMode === "blur";
-  chkCopy.checked = res.activeMode === "copy";
 });
-
-chkBlur.addEventListener("change", () => {
-  if (chkBlur.checked) chkCopy.checked = false;
-  send("setMode", { mode: chkBlur.checked ? "blur" : "none" });
-});
-
-chkCopy.addEventListener("change", () => {
-  if (chkCopy.checked) chkBlur.checked = false;
-  send("setMode", { mode: chkCopy.checked ? "copy" : "none" });
-});
-
-document
-  .getElementById("btn-unblur")
-  .addEventListener("click", () => send("unblurAll"));

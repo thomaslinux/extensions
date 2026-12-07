@@ -1,12 +1,12 @@
 {
   "manifest_version": 3,
-  "name": "Thomas Tools",
+  "name": "Blur & Copy Helper",
   "version": "1.0",
-  "description": "Flouter ou copier rapidement des éléments d'une page web.",
   "permissions": [
     "contextMenus",
     "clipboardWrite",
-    "activeTab"
+    "activeTab",
+    "storage"
   ],
   "action": {
     "default_popup": "popup.html"
@@ -22,22 +22,16 @@
   ],
   "commands": {
     "toggle-blur-mode": {
-      "suggested_key": {
-        "default": "Alt+Shift+B"
-      },
-      "description": "Activer/désactiver le mode flou"
+      "suggested_key": { "default": "Alt+Shift+B" },
+      "description": "Toggle blur mode"
     },
     "toggle-copy-mode": {
-      "suggested_key": {
-        "default": "Alt+Shift+C"
-      },
-      "description": "Activer/désactiver le mode copie"
+      "suggested_key": { "default": "Alt+Shift+C" },
+      "description": "Toggle copy mode"
     },
     "unblur-all": {
-      "suggested_key": {
-        "default": "Alt+Shift+U"
-      },
-      "description": "Tout déflouter sur la page"
+      "suggested_key": { "default": "Alt+Shift+U" },
+      "description": "Unblur all"
     }
   }
 }

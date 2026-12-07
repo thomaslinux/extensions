@@ -1,60 +1,43 @@
-// Création des entrées du menu contextuel au clic droit
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.create({
     id: "toggleElement",
-    title: "Flouter / Déflouter cet élément",
+    title: "Blur / Unblur",
     contexts: ["all"],
   });
-
   chrome.contextMenus.create({
     id: "copy_element",
-    title: "Copier le texte de cet élément",
+    title: "Copy Text",
     contexts: ["all"],
   });
-
   chrome.contextMenus.create({
     id: "toggleGlobal",
-    title: "Basculer le flou global",
+    title: "Toggle Global Blur",
     contexts: ["all"],
   });
 });
 
-// Envoie un message à l'onglet actif en gérant les erreurs si le content script n'est pas chargé
 function sendToActiveTab(action) {
   chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-    const tabId = tabs[0]?.id;
-    if (!tabId) return;
-
-    chrome.tabs.sendMessage(tabId, { action }, () => {
-      if (chrome.runtime.lastError) {
-        // Ignore les pages protégées (ex. chrome:// ou extensions)
-      }
-    });
+    if (tabs[0]?.id)
+      chrome.tabs.sendMessage(
+        tabs[0].id,
+        { action },
+        () => chrome.runtime.lastError,
+      );
   });
 }
 
-// Gestion des clics dans le menu contextuel
-chrome.contextMenus.onClicked.addListener((info) => {
-  if (
-    info.menuItemId === "toggleElement" ||
-    info.menuItemId === "copy_element" ||
-    info.menuItemId === "toggleGlobal"
-  ) {
-    sendToActiveTab(info.menuItemId);
-  }
-});
+chrome.contextMenus.onClicked.addListener((info) =>
+  sendToActiveTab(info.menuItemId),
+);
 
-// Gestion des raccourcis clavier définis dans manifest.json
-chrome.commands.onCommand.addListener((command) => {
-  switch (command) {
-    case "toggle-blur-mode":
-      sendToActiveTab("toggleBlurMode");
-      break;
-    case "toggle-copy-mode":
-      sendToActiveTab("toggleCopyMode");
-      break;
-    case "unblur-all":
-      sendToActiveTab("unblurAll");
-      break;
-  }
+chrome.commands.onCommand.addListener((cmd) => {
+  if (cmd === "unblur-all") return sendToActiveTab("unblurAll");
+
+  chrome.storage.local.get(["mode"], ({ mode }) => {
+    if (cmd === "toggle-blur-mode")
+      chrome.storage.local.set({ mode: mode === "blur" ? "none" : "blur" });
+    if (cmd === "toggle-copy-mode")
+      chrome.storage.local.set({ mode: mode === "copy" ? "none" : "copy" });
+  });
 });
