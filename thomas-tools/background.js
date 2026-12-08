@@ -2,26 +2,26 @@ chrome.runtime.onInstalled.addListener(() => {
   const contexts = ["all", "action"];
 
   // 1. Element Actions Submenu
-  chrome.contextMenus.create({
-    id: "context_menu",
-    title: "Element Actions",
-    contexts,
-  });
+  // chrome.contextMenus.create({
+  //   id: "context_menu",
+  //   title: "Element Actions",
+  //   contexts,
+  // });
   chrome.contextMenus.create({
     id: "toggleElement",
-    parentId: "context_menu",
+    // parentId: "context_menu",
     title: "Blur / Unblur",
     contexts,
   });
   chrome.contextMenus.create({
     id: "copy_element",
-    parentId: "context_menu",
+    // parentId: "context_menu",
     title: "Copy Text",
     contexts,
   });
   chrome.contextMenus.create({
     id: "toggleEditable",
-    parentId: "context_menu",
+    // parentId: "context_menu",
     title: "Edit Text",
     contexts,
   });
@@ -75,9 +75,15 @@ chrome.runtime.onInstalled.addListener(() => {
     contexts,
   });
 
+  chrome.contextMenus.create({
+    id: "global_controls",
+    title: "Global Controls",
+    contexts,
+  });
   // Top-level Global Controls (6 top-level items total)
   chrome.contextMenus.create({
     id: "toggleGlobal",
+    parentId: "global_controls",
     type: "checkbox",
     checked: true,
     title: "Global Blur",
@@ -85,11 +91,13 @@ chrome.runtime.onInstalled.addListener(() => {
   });
   chrome.contextMenus.create({
     id: "unblurAll",
+    parentId: "global_controls",
     title: "Unblur All",
     contexts,
   });
   chrome.contextMenus.create({
     id: "resetEdits",
+    parentId: "global_controls",
     title: "Reset All Edits",
     contexts,
   });
@@ -102,14 +110,16 @@ function setMode(mode) {
   chrome.contextMenus.update("mode_edit", { checked: mode === "edit" });
 }
 
-function sendToTab(action, extra = {}) {
+function sendToTab(action, extra = {}, frameId) {
   chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-    if (tabs[0]?.id)
-      chrome.tabs.sendMessage(
-        tabs[0].id,
-        { action, ...extra },
-        () => chrome.runtime.lastError,
-      );
+    if (!tabs[0]?.id) return;
+    const options = typeof frameId === "number" ? { frameId } : {};
+    chrome.tabs.sendMessage(
+      tabs[0].id,
+      { action, ...extra },
+      options,
+      () => chrome.runtime.lastError,
+    );
   });
 }
 
@@ -118,9 +128,15 @@ chrome.contextMenus.onClicked.addListener((info) => {
     const selected = info.menuItemId.replace("mode_", "");
     return setMode(info.checked ? selected : "none");
   }
-  if (info.menuItemId === "toggleGlobal")
+  if (info.menuItemId === "toggleGlobal") {
     return sendToTab("toggleGlobal", { checked: info.checked });
-  sendToTab(info.menuItemId);
+  }
+  // Global reset actions omit frameId so ALL frames (main page + iframes) reset together
+  if (info.menuItemId === "unblurAll" || info.menuItemId === "resetEdits") {
+    return sendToTab(info.menuItemId);
+  }
+  // Single-element actions target only the exact frame right-clicked
+  sendToTab(info.menuItemId, {}, info.frameId);
 });
 
 chrome.commands.onCommand.addListener((cmd) => {

@@ -4,11 +4,29 @@
   "version": "1.0",
   "permissions": ["contextMenus", "clipboardWrite", "storage"],
   "background": { "service_worker": "background.js" },
-  "content_scripts": [{ "matches": ["<all_urls>"], "js": ["content.js"] }],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "all_frames": true
+    }
+  ],
   "commands": {
-    "toggle-blur-mode": { "suggested_key": { "default": "Alt+Shift+B" }, "description": "Toggle Blur Mode" },
-    "toggle-copy-mode": { "suggested_key": { "default": "Alt+Shift+C" }, "description": "Toggle Copy Mode" },
-    "toggle-edit-mode": { "suggested_key": { "default": "Alt+Shift+E" }, "description": "Toggle Edit Mode" },
-    "unblur-all": { "suggested_key": { "default": "Alt+Shift+U" }, "description": "Unblur All" }
+    "toggle-blur-mode": {
+      "suggested_key": { "default": "Alt+Shift+B" },
+      "description": "Toggle Blur Mode"
+    },
+    "toggle-copy-mode": {
+      "suggested_key": { "default": "Alt+Shift+C" },
+      "description": "Toggle Copy Mode"
+    },
+    "toggle-edit-mode": {
+      "suggested_key": { "default": "Alt+Shift+E" },
+      "description": "Toggle Edit Mode"
+    },
+    "unblur-all": {
+      "suggested_key": { "default": "Alt+Shift+U" },
+      "description": "Unblur All"
+    }
   }
 }
