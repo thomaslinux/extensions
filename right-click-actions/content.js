@@ -1,5 +1,6 @@
 let lastClickedElement = null;
 const blurredElements = new Set();
+const focusElementSet = new Set();
 const editedElements = new Map(); // Key: DOM element, Value: { html, value }
 let activeMode = "none";
 
@@ -48,6 +49,17 @@ function toggleBlur(el) {
   } else {
     el.style.filter = "";
     blurredElements.delete(el);
+  }
+}
+
+function toggleFocus(el) {
+  if (!el) return;
+  if (el.style.outline !== "2px solid red") {
+    el.style.outline = "2px solid red";
+    focusElementSet.add(el);
+  } else {
+    el.style.outline = "";
+    focusElementSet.delete(el);
   }
 }
 
@@ -117,6 +129,7 @@ document.addEventListener(
     e.stopPropagation();
 
     if (activeMode === "blur") toggleBlur(e.target);
+    if (activeMode === "focus") toggleFocus(e.target);
     if (activeMode === "copy") copyText(e.target);
     if (activeMode === "edit") toggleEditable(e.target);
   },
@@ -125,6 +138,7 @@ document.addEventListener(
 
 chrome.runtime.onMessage.addListener((msg) => {
   if (msg.action === "toggleElement") toggleBlur(lastClickedElement);
+  if (msg.action === "toggleFocus") toggleFocus(lastClickedElement);
   if (msg.action === "toggleEditable") toggleEditable(lastClickedElement);
   if (msg.action === "copy_element") copyText(lastClickedElement);
   if (msg.action === "toggleGlobal") {

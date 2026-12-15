@@ -14,6 +14,12 @@ chrome.runtime.onInstalled.addListener(() => {
     contexts,
   });
   chrome.contextMenus.create({
+    id: "toggleFocus",
+    // parentId: "context_menu",
+    title: "Focus Element",
+    contexts,
+  });
+  chrome.contextMenus.create({
     id: "copy_element",
     // parentId: "context_menu",
     title: "Copy Text",
@@ -37,6 +43,13 @@ chrome.runtime.onInstalled.addListener(() => {
     parentId: "mode_menu",
     type: "checkbox",
     title: "Blur Mode",
+    contexts,
+  });
+  chrome.contextMenus.create({
+    id: "mode_focus",
+    parentId: "mode_menu",
+    type: "checkbox",
+    title: "Focus Mode",
     contexts,
   });
   chrome.contextMenus.create({
@@ -106,6 +119,7 @@ chrome.runtime.onInstalled.addListener(() => {
 function setMode(mode) {
   chrome.storage.local.set({ mode });
   chrome.contextMenus.update("mode_blur", { checked: mode === "blur" });
+  chrome.contextMenus.update("mode_focus", { checked: mode === "focus" });
   chrome.contextMenus.update("mode_copy", { checked: mode === "copy" });
   chrome.contextMenus.update("mode_edit", { checked: mode === "edit" });
 }
@@ -143,6 +157,8 @@ chrome.commands.onCommand.addListener((cmd) => {
   if (cmd === "unblur-all") return sendToTab("unblurAll");
   chrome.storage.local.get(["mode"], ({ mode }) => {
     if (cmd === "toggle-blur-mode") setMode(mode === "blur" ? "none" : "blur");
+    if (cmd === "toggle-focus-mode")
+      setMode(mode === "focus" ? "none" : "focus");
     if (cmd === "toggle-copy-mode") setMode(mode === "copy" ? "none" : "copy");
     if (cmd === "toggle-edit-mode") setMode(mode === "edit" ? "none" : "edit");
   });
@@ -152,6 +168,7 @@ chrome.storage.onChanged.addListener((changes) => {
   if (changes.mode) {
     const mode = changes.mode.newValue;
     chrome.contextMenus.update("mode_blur", { checked: mode === "blur" });
+    chrome.contextMenus.update("mode_focus", { checked: mode === "focus" });
     chrome.contextMenus.update("mode_copy", { checked: mode === "copy" });
     chrome.contextMenus.update("mode_edit", { checked: mode === "edit" });
   }
